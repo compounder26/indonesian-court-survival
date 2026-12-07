@@ -12,7 +12,7 @@ The primary analysis compares Coxnet and random survival forests with Kaplan–M
 
 This release contains analysis source, study settings, dependency pins, tests, and notebook source. The study's frozen SIPP data, per-filing model inputs, executed notebook outputs, and fitted results are held locally. Reproducing the reported estimates and running the data-dependent notebook cells requires the corresponding study inputs and artifacts. The command-line help and fixture-based tests can be used independently.
 
-The data underlying the study include court, case classification, exact dates, and outcomes that can identify individual filings in combination. Any future data deposit will have its own access terms and citation.
+The [public cohort aggregates](aggregate-data/README.md) cover all 405,370 retained day-zero filings. They report filings and outcomes by court type and registration period, plus retained counts by court type at each checkpoint.
 
 ## Citation and license
 
