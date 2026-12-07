@@ -1,10 +1,10 @@
 # Indonesian Court Survival Study data dictionary
 
-**Local replication deposit draft · Case-level files intended for restricted access**
+**Public replication data for the retained study cohort**
 
 This package contains all **405,370 unique first-instance filings** in the retained pooled study cohort, across 623 court type and name pairs. The unit is a filing. One underlying dispute can generate multiple filings. The case records come from Indonesia's court case-tracking system (SIPP) as captured in the study's accepted retrospective freeze.
 
-This package preserves the exact analysis dates, court and case-classification labels, outcome and follow-up, frozen partitions, and process predictors used at positive checkpoints. Court, dates, classification and outcome can jointly identify individual filings. The package-specific keys support table linkage and preserve the original fitting order. Keep file access restricted pending a redistribution decision and disclosure review.
+The public Parquet tables preserve the exact analysis dates, court and case-classification labels, outcome and follow-up, frozen partitions, and process predictors used at positive checkpoints. The package-specific keys support table linkage and preserve the original fitting order. Court, exact dates, case classification, and outcome can jointly identify individual filings.
 
 ## Files and joins
 
@@ -84,7 +84,9 @@ The first two columns of missing counts include filings with both stages missing
 
 ## Replication use
 
-The export preserves the pooled modelling cohorts, splits, outcomes, and predictor inputs. Select an `origin_days` first. Fit on the original partition and choose the context or process columns using the study code. Exclude the key, partition, calendar date, follow-up, event status and retention reason from predictors. These prepared tables support new fits and scoring from the retained rows. The full study CLI's source rebuild and existing fit-verification commands also require their original input and provenance artifacts. The release keys change identity hashes relative to the original fit receipts.
+Use `origin_days` to select a checkpoint. The public tables support refitting and scoring on the retained rows using the frozen `partition` assignments and the study code's context and process predictor definitions. Exclude the key, partition, calendar date, follow-up, event status, and retention reason from predictors.
+
+Rebuilding the cohorts from raw SIPP and verifying the original saved fits with the full study CLI require the original source inputs and provenance artifacts, which are held locally. The package-specific keys yield different identity hashes from those in the original fit receipts.
 
 ```python
 import pandas as pd
