@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "source_study": ".",
+  "analysis_dir": "data/analysis",
+  "partition_manifest": "data/splits/partition_manifest.parquet",
+  "study_end": "2026-10-14",
+  "registration_start": "2026-01-01",
+  "seed": 20261022,
+  "origins_days": [
+    30,
+    60
+  ],
+  "populations": [
+    "PA",
+    "PN",
+    "MS",
+    "PTUN",
+    "DILMIL"
+  ],
+  "families": [
+    "km",
+    "cox",
+    "weibull_aft",
+    "rsf"
+  ],
+  "arms": [
+    "context",
+    "process"
+  ],
+  "interpretation": "Exploratory internal validation on a previously examined archive and fixed filing partitions.",
+  "predictor_availability": "Assume permitted predictors were available on their recorded day; retain the original future-date filters.",
+  "features": {
+    "context": [
+      "court_name",
+      "case_classification"
+    ],
+    "process": [
+      "history_event_count_to_date",
+      "past_scheduled_hearing_day_count",
+      "earliest_day_recorded_judge_count",
+      "all_ledger_income_idr_to_date",
+      "all_ledger_outflow_idr_to_date",
+      "all_ledger_transaction_count_to_date"
+    ],
+    "extended_context": [
+      "province",
+      "court_class"
+    ],
+    "full_process": [
+      "past_scheduled_hearing_row_count",
+      "first_hearing_setting_delay_days"
+    ]
+  },
+  "province_overrides": {
+    "PENGADILAN MILITER I-01 BANDA ACEH": "Aceh",
+    "PENGADILAN MILITER I-04 PADANG": "Sumatera Barat",
+    "PENGADILAN MILITER I-05 PALEMBANG": "Sumatera Selatan",
+    "PENGADILAN MILITER II-06 JAKARTA": "DKI Jakarta",
+    "PENGADILAN MILITER II-07 BANDUNG": "Jawa Barat",
+    "PENGADILAN MILITER II-09 YOGYAKARTA": "Daerah Istimewa Yogyakarta",
+    "PENGADILAN MILITER III-10 SURABAYA": "Jawa Timur",
+    "PENGADILAN MILITER III-12 DENPASAR": "Bali",
+    "PENGADILAN MILITER III-13 KUPANG": "Nusa Tenggara Timur",
+    "PENGADILAN MILITER IV-14 PONTIANAK": "Kalimantan Barat",
+    "PENGADILAN MILITER IV-15 BANJARMASIN": "Kalimantan Selatan",
+    "PENGADILAN MILITER IV-16 BALIKPAPAN": "Kalimantan Timur",
+    "PENGADILAN MILITER V-17 MAKASSAR": "Sulawesi Selatan",
+    "PENGADILAN MILITER V-19 MANADO": "Sulawesi Utara",
+    "PENGADILAN MILITER V-20 AMBON": "Maluku",
+    "PENGADILAN MILITER V-22 JAYAPURA": "Papua",
+    "PENGADILAN MILITER TINGGI I MEDAN": "Sumatera Utara",
+    "PENGADILAN MILITER TINGGI III SURABAYA": "Jawa Timur",
+    "PENGADILAN AGAMA MIMIKA": "Papua Tengah",
+    "PTTUN BANJARMASIN": "Kalimantan Selatan",
+    "PTTUN JAKARTA": "DKI Jakarta",
+    "PTTUN MAKASSAR": "Sulawesi Selatan",
+    "PTTUN MANADO": "Sulawesi Utara",
+    "PTTUN PALEMBANG": "Sumatera Selatan",
+    "PTTUN SURABAYA": "Jawa Timur"
+  },
+  "province_evidence": "data/adjudications/province_resolution.csv",
+  "preprocessing": {
+    "min_frequency": 100,
+    "max_categories": 32
+  },
+  "models": {
+    "cox_penalties": [
+      0.001,
+      0.01,
+      0.1
+    ],
+    "aft_penalties": [
+      0.001,
+      0.01,
+      0.1
+    ],
+    "rsf_leaf_sizes": [
+      5,
+      20,
+      50
+    ],
+    "rsf_trees": 100,
+    "rsf_max_samples": 5000
+  },
+  "resources": {
+    "bootstrap_replicates": 200,
+    "blas_threads": 1
+  },
+  "support": {
+    "min_train_cases": 50,
+    "min_train_events": 20,
+    "min_tune_cases": 15,
+    "min_test_cases": 20,
+    "min_horizon_events": 5,
+    "min_horizon_controls": 5,
+    "min_courts": 5,
+    "min_effective_n": 20,
+    "max_ipcw_weight": 10,
+    "minimum_G": 0.1,
+    "precision_review_auc_interval_width": 0.2
+  },
+  "metrics": {
+    "days": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "prediction_days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "display_days": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "primary_horizon": 30,
+    "censoring_reference": "evaluation",
+    "sensitivity_censoring_reference": "development",
+    "bootstrap_replicates": 200
+  },
+  "result_dir": "outputs/revised"
+}

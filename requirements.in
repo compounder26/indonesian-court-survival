@@ -1,0 +1,20 @@
+# Stage 2: one resolved Python 3.12 / Windows environment.
+# Preparation/EDA compatibility ranges; survival modelling uses scikit-survival.
+numpy>=2.0,<2.4
+pandas>=2.2,<3
+scipy
+matplotlib
+scikit-survival
+scikit-learn
+pyarrow
+nbformat
+nbclient
+nbconvert
+ipykernel
+jupyterlab
+pytest
+pypdf
+psutil
+
+# Controlled stratified/time-varying Cox sensitivity analysis.
+statsmodels==0.15.0

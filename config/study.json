@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "stage": 3,
+  "mode": "final",
+  "run_scope": "full_study",
+  "database": "data/accepted.sqlite",
+  "sample_ids": "data/adjudications/source-contract/sample_cases.csv",
+  "input_expected_bytes": 33322766336,
+  "evidence_freeze_utc": "2026-10-21T00:00:00Z",
+  "construction": "retrospective_date_filtered_unverified",
+  "historical_deployment_simulation": false,
+  "study_end": "2026-10-14",
+  "registration_start": "2026-01-01",
+  "registration_end": "2026-10-14",
+  "origin_boundary": "end_of_jakarta_day",
+  "origins_days": [
+    30,
+    60
+  ],
+  "horizons_days": [
+    30
+  ],
+  "origin_status": "prespecified_candidates_require_joint_support",
+  "endpoint_rule": "agreement_only_unless_documented_adjudication",
+  "pending_rules": {
+    "PN|first_instance": {
+      "statuses": [
+        "Persidangan",
+        "Sidang pertama",
+        "Pendaftaran Perkara"
+      ],
+      "filing_level_validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json"
+    },
+    "PA|first_instance": {
+      "statuses": [
+        "Persidangan",
+        "Sidang pertama",
+        "Pendaftaran Perkara"
+      ],
+      "filing_level_validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json"
+    },
+    "MS|first_instance": {
+      "statuses": [
+        "Persidangan",
+        "Sidang pertama",
+        "Pendaftaran Perkara"
+      ],
+      "filing_level_validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json"
+    },
+    "PTUN|first_instance": {
+      "statuses": [
+        "Persidangan",
+        "Sidang pertama",
+        "Pendaftaran Perkara",
+        "Pemeriksaan Persiapan"
+      ],
+      "filing_level_validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json"
+    },
+    "DILMIL|first_instance": {
+      "statuses": [
+        "Persidangan",
+        "Sidang pertama",
+        "Pendaftaran Perkara"
+      ],
+      "filing_level_validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json"
+    }
+  },
+  "pending_bound": "previous_complete_jakarta_day",
+  "pooling": "separate_court_type_and_validated_filing_level",
+  "context_features": [
+    "court_name",
+    "case_classification",
+    "province",
+    "branch",
+    "court_class",
+    "court_type"
+  ],
+  "process_features": [
+    "all_ledger_income_idr_to_date",
+    "all_ledger_outflow_idr_to_date",
+    "all_ledger_transaction_count_to_date",
+    "history_event_count_to_date",
+    "past_scheduled_hearing_day_count",
+    "earliest_day_recorded_judge_count",
+    "first_hearing_setting_delay_days",
+    "past_scheduled_hearing_row_count"
+  ],
+  "immutable_context_features": [
+    "court_name"
+  ],
+  "split": {
+    "method": "stratified_court_type_classification",
+    "basis": "filing_identity_and_baseline_metadata",
+    "ratios": {
+      "train": 0.7,
+      "tune": 0.15,
+      "test": 0.15
+    },
+    "seed": 20261022,
+    "algorithm_version": "stratified-v1",
+    "stratification": [
+      "court_type",
+      "case_classification"
+    ],
+    "rare_min_count": 10,
+    "court_balance": [
+      "court_type",
+      "court_name"
+    ],
+    "court_train_anchor": true,
+    "manifest": "data/splits/partition_manifest.parquet",
+    "known_court_policy": "actual_fit_population_origin",
+    "claim": "fixed_evidence_retrospective_internal_same_archive_known_court_validation"
+  },
+  "seed": 20261021,
+  "resources": {
+    "max_cases": 988854,
+    "query_seconds": 60,
+    "notebook_cell_seconds": 1800,
+    "max_period_rows": 3000000,
+    "workers": 1,
+    "blas_threads": 1,
+    "bootstrap_replicates": 200,
+    "max_rsf_trees": 100,
+    "max_rss_gib": 8,
+    "chunk_cases": 2000,
+    "extraction_total_seconds": 3600,
+    "max_chunk_table_rows": 250000
+  },
+  "support": {
+    "min_train_cases": 50,
+    "min_train_events": 20,
+    "min_tune_cases": 15,
+    "min_test_cases": 20,
+    "min_horizon_events": 5,
+    "min_horizon_controls": 5,
+    "min_courts": 5,
+    "min_effective_n": 20,
+    "max_ipcw_weight": 10,
+    "minimum_G": 0.1,
+    "precision_review_auc_interval_width": 0.2
+  },
+  "models": {
+    "cox_penalizers": [
+      0.1,
+      1.0
+    ],
+    "rsf_min_samples_leaf": [
+      5,
+      10
+    ],
+    "rsf_trees": 100,
+    "logit_C": [
+      0.1,
+      1.0
+    ],
+    "daily_grid_max": 288,
+    "time_interactions": [
+      "past_scheduled_hearing_day_count"
+    ],
+    "rare_min_frequency": 100,
+    "category_max": 32,
+    "rsf_max_samples": 5000
+  },
+  "metrics": {
+    "primary": "supported_ipcw_brier_and_separate_calibration",
+    "censoring_reference": "evaluation",
+    "sensitivity_censoring_reference": "training",
+    "ibs_grid_days": [
+      7,
+      14,
+      21,
+      30
+    ],
+    "administrative_binary_score": false
+  },
+  "output": "outputs",
+  "stage3_output": "outputs",
+  "final_execution_authorized_in_this_stage": true,
+  "population_rules": {
+    "PN|first_instance": {
+      "filing_level": "first_instance",
+      "validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json",
+      "category_whitelist": [
+        "Pid.LL",
+        "Pid.C",
+        "Pdt.P",
+        "Pid.Sus",
+        "Pdt.G",
+        "Pid.B",
+        "Pdt.G.S",
+        "Pid.Sus-Anak"
+      ]
+    },
+    "PA|first_instance": {
+      "filing_level": "first_instance",
+      "validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json",
+      "category_whitelist": [
+        "Pdt.G",
+        "Pdt.P",
+        "Pdt.G.S"
+      ]
+    },
+    "MS|first_instance": {
+      "filing_level": "first_instance",
+      "validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json",
+      "category_whitelist": [
+        "Pdt.G",
+        "Pdt.P",
+        "JN",
+        "JN.Pra",
+        "Pdt.G.S"
+      ]
+    },
+    "PTUN|first_instance": {
+      "filing_level": "first_instance",
+      "validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json",
+      "category_whitelist": [
+        "G"
+      ]
+    },
+    "DILMIL|first_instance": {
+      "filing_level": "first_instance",
+      "validated": true,
+      "evidence": "protocol/study_protocol.md; data/adjudications/source-contract; outputs/provenance/history.json",
+      "category_whitelist": [
+        "PM.III-12",
+        "PM.III-15",
+        "PM.III-19",
+        "PM.II-08",
+        "PM.III-10",
+        "PM.V-20",
+        "PM.II-09",
+        "PM I-07",
+        "PM.V-22",
+        "PM.III-18",
+        "PM.I-01",
+        "PM.I-04",
+        "PM.III-17",
+        "PM.I-03",
+        "PM.III-14",
+        "PM.V-19",
+        "PM.II-07",
+        "PM.II-06",
+        "PM.I-06",
+        "PM.V-17",
+        "PM.I-07",
+        "PM.II-11",
+        "PM.III-13",
+        "PM.I-05",
+        "PM.III-16",
+        "PM.IV-15"
+      ]
+    }
+  },
+  "freeze_receipt": "outputs/provenance/freeze_receipt.json",
+  "expected_case_count": 471876,
+  "derived_features": {
+    "first_hearing_setting_delay_days": {
+      "source_concept": "first_hearing_setting_date",
+      "operation": "elapsed_days_from_registration",
+      "source": "first_hearing_settings.setting_date"
+    }
+  },
+  "predictor_scope_revision": "2026-10-22-user-hearing-entries-v3",
+  "snapshot_case_count": 988854,
+  "cohort_scope_revision": "2026-10-22-reviewed-pending-feature-arms-v6",
+  "cohort_exclusions": {
+    "case_classification": {
+      "normalized_phrase": "lalu lintas",
+      "normalization": "NFKC casefold punctuation_to_space whitespace_collapse",
+      "reason": "User requested exclusion of road-traffic classifications before EDA and fitting",
+      "fields_unchanged": true
+    }
+  },
+  "reduction": {
+    "vif_threshold": 10.0,
+    "p_threshold": 0.05,
+    "minimum_events_per_parameter": 10,
+    "selection_partition": "train",
+    "final_refit_penalty": "full_process_cox_selected",
+    "max_selection_steps": 32,
+    "minimum_train_cases": 50,
+    "status": "exploratory_user_requested_sensitivity_after_prior_inclusive_results"
+  },
+  "notebook_dir": "code/notebooks",
+  "test_report": "outputs/provenance/original-tests.xml",
+  "split_revision": "2026-10-22-stratified-known-courts-v1",
+  "pending_adjudications": "data/adjudications/pending.csv",
+  "cohort_revision": "reviewed_pending_2950_v6",
+  "feature_comparison": {
+    "arms": [
+      "numeric_refund",
+      "numeric_no_refund",
+      "categorical_refund",
+      "categorical_no_refund"
+    ],
+    "family": "cox",
+    "penalizers": [
+      0.1,
+      1.0
+    ],
+    "selection_partition": "tune",
+    "test_outcomes_used": false,
+    "primary": "equal_weight_common_task_h30_ipcw_brier",
+    "tie_tolerance": 1e-08,
+    "tie_preference": [
+      "numeric_no_refund",
+      "categorical_no_refund",
+      "numeric_refund",
+      "categorical_refund"
+    ],
+    "previous_archive_results_already_seen": true
+  },
+  "categorical_process_features": [
+    "earliest_day_recorded_judge_count"
+  ],
+  "selected_feature_arm": "categorical_no_refund",
+  "feature_comparison_decision": "outputs/provenance/feature-selection/selection_receipt.json",
+  "feature_comparison_decision_sha256": "b450679abc867f98463a755c05765e661ddafb3bb63e0245371e929b00218a43",
+  "construction_process_features": [
+    "all_ledger_income_idr_to_date",
+    "all_ledger_outflow_idr_to_date",
+    "all_ledger_transaction_count_to_date",
+    "history_event_count_to_date",
+    "past_scheduled_hearing_day_count",
+    "earliest_day_recorded_judge_count",
+    "all_ledger_refund_idr_to_date",
+    "first_hearing_setting_delay_days",
+    "past_scheduled_hearing_row_count"
+  ],
+  "scientific_config_sha256": "235acbf42a3310be5b5948939f42b0b4074d194faed7086a51386a4dec3859f4",
+  "original_configuration": "outputs/provenance/original-configuration.json",
+  "layout": "canonical",
+  "adjudication_source_root": "data/adjudications/source",
+  "extraction_dir": "data/extracted",
+  "analysis_dir": "data/analysis",
+  "provenance_dir": "outputs/provenance",
+  "table_dir": "outputs/tables"
+}

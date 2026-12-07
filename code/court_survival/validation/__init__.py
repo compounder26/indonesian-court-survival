@@ -1,0 +1,1 @@
+"""Current study validation components."""

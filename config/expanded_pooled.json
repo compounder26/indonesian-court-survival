@@ -1,0 +1,119 @@
+{
+  "experiment": "expanded_pooled",
+  "populations": [
+    "PA",
+    "PN",
+    "MS"
+  ],
+  "origins_days": [
+    0,
+    15,
+    30,
+    45,
+    60
+  ],
+  "families": [
+    "km",
+    "cox",
+    "rsf"
+  ],
+  "models": {
+    "cox_penalties": [
+      0.001,
+      0.01,
+      0.1
+    ],
+    "cox_l1_ratio": 0.000001,
+    "rsf_leaf_sizes": [
+      5,
+      20,
+      50
+    ],
+    "rsf_trees": 100,
+    "rsf_max_samples": 5000
+  },
+  "cox_method": "scikit-survival CoxnetSurvivalAnalysis; Breslow ties; near-ridge elastic net (l1_ratio=1e-6); changed from Efron ridge by user choice",
+  "features": {
+    "context": [
+      "court_name",
+      "case_classification",
+      "province",
+      "court_class"
+    ],
+    "process": [
+      "history_event_count_to_date",
+      "past_scheduled_hearing_day_count",
+      "earliest_day_recorded_judge_count",
+      "all_ledger_income_idr_to_date",
+      "all_ledger_outflow_idr_to_date",
+      "all_ledger_transaction_count_to_date",
+      "past_scheduled_hearing_row_count",
+      "first_hearing_setting_delay_days"
+    ],
+    "extended_context": [],
+    "full_process": []
+  },
+  "preprocessing": {
+    "category_policy": "all observed fitting levels; no frequency pooling or cap",
+    "unseen": "reference encoding; explicitly recorded",
+    "rank": "centered sparse Gram; retain structural context contrasts first"
+  },
+  "cohort_day0": "complete context; PA, PN and MS only",
+  "cohort_later": "complete context/non-stage process; missing setting delay or judge count admitted if observed before endpoint or filing censored; never backfill future values",
+  "cohort_interpretation": "retrospective future-selected revision after previous results; complete_case remains an internal path identifier only",
+  "predictor_policy": {
+    "specifications": [
+      "full"
+    ],
+    "selection": "none; retain the defined source predictors in each information arm",
+    "diagnostics": "VIF/GVIF describe redundancy only; no p-value or GVIF deletion",
+    "encoding": "reference coding and constant/exact-alias handling retained"
+  },
+  "analysis_settings": {
+    "target": {
+      "start_day": 1,
+      "windows": [
+        30,
+        60,
+        90,
+        180
+      ],
+      "report_horizons": [
+        30,
+        90,
+        180
+      ],
+      "selection_metric": "ibs",
+      "tuning_policy": "separate_windows",
+      "diagnostic_window": 90,
+      "calibration_checkpoint": 30
+    },
+    "cox_grid": {
+      "l1_ratio": [
+        0.000001,
+        0.5,
+        1
+      ],
+      "alpha_min": 0.000001,
+      "alpha_max": 1,
+      "n_alphas": 25
+    },
+    "rsf_grid": {
+      "min_samples_leaf": [
+        5,
+        20,
+        50
+      ],
+      "max_features": [
+        "sqrt",
+        0.3,
+        1.0
+      ],
+      "max_samples": [
+        5000,
+        10000
+      ]
+    },
+    "rsf_trees": 200
+  }
+}

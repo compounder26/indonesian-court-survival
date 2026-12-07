@@ -1,0 +1,1 @@
+"""Current study data components."""

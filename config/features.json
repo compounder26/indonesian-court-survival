@@ -1,0 +1,282 @@
+{
+  "selected_feature_manifest": {
+    "status": "User-expanded sixteen-concept specification;7context and9datedprocess predictors",
+    "pool": "research_features_latest_simple",
+    "roles_never_silently_expanded": true,
+    "context_predictors": [
+      {
+        "name": "court_name",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "case_classification",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "province",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "branch",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "court_class",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "court_type",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      },
+      {
+        "name": "court_level",
+        "source": "cases_clean",
+        "rule": "Retrospective initial-label assumption for classification; training-fitted encoding and missingness handling. Court-type/level compatibility and constant-column checks remain mandatory."
+      }
+    ],
+    "population_or_stratum_fields": [
+      "court_type",
+      "court_level"
+    ],
+    "dynamic_candidates": [
+      {
+        "name": "all_ledger_income_idr_to_date",
+        "table": "cost_transactions",
+        "rule": "One fixed successful usable later ledger source; aggregate eligible dated income registration through day s, retaining all-ledger scope"
+      },
+      {
+        "name": "all_ledger_outflow_idr_to_date",
+        "table": "cost_transactions",
+        "rule": "Eligible dated all-ledger outflow through day s; refunds subset, not extra expenditure"
+      },
+      {
+        "name": "all_ledger_transaction_count_to_date",
+        "table": "cost_transactions",
+        "rule": "Eligible dated transaction rows through day s within chosen source; preserve legitimate repeats, do not sum captures"
+      },
+      {
+        "name": "history_event_count_to_date",
+        "table": "history_events",
+        "rule": "Eligible written history dates registration through day s; includes source plans, not completed hearings"
+      },
+      {
+        "name": "past_scheduled_hearing_day_count",
+        "table": "hearing_schedule",
+        "rule": "Count distinct recorded Tanggal Sidang dates from registration through the end of prediction day, before any known endpoint, in one fixed usable case-tab source. Include listed adjournments/postponements; multiple agenda entries on one date count once. This is a recorded-hearing-activity proxy, not independently verified sessions held. Preserve the existing model column and do not add a duplicate date-count predictor.",
+        "display_name": "Recorded hearing days to date",
+        "role": "selected process predictor (X)",
+        "parser_status_caveat": "occurrence_status=scheduled_occurrence_unverified and actual_date=NULL are parser assignments, not independent court assertions of non-occurrence."
+      },
+      {
+        "name": "earliest_day_recorded_judge_count",
+        "table": "judge_appointments",
+        "rule": "Recorded seats on earliest eligible explicitly dated appointment/roster day at/before s in fixed later source only if roles form a coherent roster under documented jurisdiction-appropriate rules; preserve panel_status guard. Missing, partial/inconsistent or ambiguous roster means unknown; never skip an incomplete earliest group, combine appointment days or substitute raw row count; not original/active panel"
+      },
+      {
+        "name": "all_ledger_refund_idr_to_date",
+        "table": "cost_transactions",
+        "rule": "Dated explicitly classified refund outflow through s in the selected ledger; subset of outflow, not added twice; unknown transaction type or invalid refund amount leaves sum unknown."
+      },
+      {
+        "name": "first_hearing_setting_delay_days",
+        "table": "first_hearing_settings",
+        "source_concept": "first_hearing_setting_date",
+        "rule": "Earliest eligible written administrative setting_date minus registration_date, through s and before endpoint. No scheduled date is used. Share fixed appointment-page source with judge count where roster rows exist; absent/future/invalid setting remains unknown."
+      },
+      {
+        "name": "past_scheduled_hearing_row_count",
+        "table": "hearing_schedule",
+        "display_name": "Recorded hearing entries to date",
+        "rule": "Count retained unique typed rows in one fixed usable hearing source with written scheduled_date from registration through checkpoint and before any endpoint; preserve distinct multiple entries on the same day and listed adjournments. Unknown for absent/unusable/invalid-dated source, zero for usable dated source with no prior rows. Not a count of sessions held."
+      }
+    ],
+    "availability_rule": "Selected retrospective mode permits source capture after origin; select fixed successful usable source per case/tab, then filter effective/written dates registration<=date<B_s.date() through day s. No eventual totals/undated later states. Publication/revision assumptions explicit.",
+    "registration_comparator_process_values": "Exclude later process totals/current flags at registration; no automatic backfill from existing retrospective helper",
+    "allowed_transformations": [
+      "Training-fitted log1p amount transforms with declared meaning",
+      "Training-fitted encoding/regularization for permitted categories"
+    ],
+    "technical_not_predictors": [
+      "case_id",
+      "registration_date",
+      "source_id",
+      "observed_at",
+      "prediction_cutoff_utc",
+      "temporal_mode",
+      "risk_state",
+      "model_eligible",
+      "quality_flags",
+      "listing_observation_id",
+      "outcome_ascertainment_time"
+    ],
+    "excluded_outcome_or_status": [
+      "listing_status",
+      "judgment_date",
+      "terminal_event_type",
+      "event_observed",
+      "duration_days",
+      "prediction_day_jakarta"
+    ],
+    "not_selected_initially": {
+      "observed_scheduled_hearing_row_count": "User deferred the final three proposed candidates; do not reconstruct an eventual schedule total at an earlier checkpoint.",
+      "last_past_scheduled_hearing_date": "User explicitly removed this concept, including its proposed recency representation.",
+      "next_recorded_scheduled_hearing_date": "User deferred features requiring evidence that a future plan was already recorded at the checkpoint.",
+      "first_hearing_setting_date": "Raw calendar date excluded; its elapsed-day representation first_hearing_setting_delay_days is selected.",
+      "first_hearing_scheduled_date": "User deferred planned-hearing timing features requiring checkpoint plan-recording evidence.",
+      "earliest_recorded_judge_appointment_date": "User explicitly removed this candidate; appointment dates remain technical inputs for the recorded-seat count.",
+      "observed_scheduled_hearing_day_count": "User deferred the final three proposed candidates; future-plan totals need additional timing evidence.",
+      "observed_active_judge_count": "User deferred historical active-roster reconstruction.",
+      "case_number_category": "User removed this predictor in favor of case classification; retain only filing-clock/eligibility audits.",
+      "registration_month": "User excludes calendar labels (month, weekday, raw date) from X; elapsed day counts remain permitted."
+    },
+    "scope_change_rule": "Latest user instruction adds the remaining seven discussed concepts as X. Preserve explicit exclusions. Statistical overlap, constant-column, regularization and predictive comparisons occur in training/tuning, not test-based feature screening.",
+    "empirical_construction": "retrospective_date_filtered_unverified",
+    "predictor_scope_revision": "2026-10-22-user-hearing-entries-v3",
+    "immutable_context_predictors": [
+      "court_name"
+    ],
+    "hearing_interpretation_revision": "2026-10-21-recorded-sidang-days-v1",
+    "hearing_entry_revision": "2026-10-22-explicitly-reinstated-by-user"
+  },
+  "feature_scope": {
+    "confirmed_date_jakarta": "2026-10-21",
+    "source_view": "research_features_latest_simple",
+    "allowed_source_columns_in_order": [
+      "court_name",
+      "branch",
+      "court_type",
+      "court_level",
+      "court_class",
+      "province",
+      "case_classification",
+      "case_number_category",
+      "registration_month",
+      "prediction_day_jakarta",
+      "listing_status",
+      "judgment_date",
+      "terminal_event_type",
+      "event_observed",
+      "duration_days",
+      "all_ledger_income_idr_to_date",
+      "all_ledger_outflow_idr_to_date",
+      "all_ledger_refund_idr_to_date",
+      "all_ledger_transaction_count_to_date",
+      "history_event_count_to_date",
+      "observed_scheduled_hearing_row_count",
+      "observed_scheduled_hearing_day_count",
+      "past_scheduled_hearing_row_count",
+      "past_scheduled_hearing_day_count",
+      "last_past_scheduled_hearing_date",
+      "next_recorded_scheduled_hearing_date",
+      "first_hearing_setting_date",
+      "first_hearing_scheduled_date",
+      "earliest_recorded_judge_appointment_date",
+      "earliest_day_recorded_judge_count",
+      "observed_active_judge_count"
+    ],
+    "baseline_candidates": [
+      "court_name",
+      "branch",
+      "court_type",
+      "court_level",
+      "court_class",
+      "province",
+      "case_classification",
+      "case_number_category",
+      "registration_month"
+    ],
+    "process_candidates_require_timing": [
+      "all_ledger_income_idr_to_date",
+      "all_ledger_outflow_idr_to_date",
+      "all_ledger_refund_idr_to_date",
+      "all_ledger_transaction_count_to_date",
+      "history_event_count_to_date",
+      "observed_scheduled_hearing_row_count",
+      "observed_scheduled_hearing_day_count",
+      "past_scheduled_hearing_row_count",
+      "past_scheduled_hearing_day_count",
+      "last_past_scheduled_hearing_date",
+      "next_recorded_scheduled_hearing_date",
+      "first_hearing_setting_date",
+      "first_hearing_scheduled_date",
+      "earliest_recorded_judge_appointment_date",
+      "earliest_day_recorded_judge_count",
+      "observed_active_judge_count"
+    ],
+    "outcome_or_audit_not_automatic_predictors": [
+      "listing_status",
+      "judgment_date",
+      "terminal_event_type",
+      "event_observed",
+      "duration_days"
+    ],
+    "forecast_cutoff_not_automatic_predictor": [
+      "prediction_day_jakarta"
+    ],
+    "technical_only_examples": [
+      "case_id",
+      "registration_date",
+      "source_id",
+      "observed_at",
+      "prediction_cutoff_utc",
+      "snapshot_label",
+      "temporal_mode",
+      "temporal_certification",
+      "risk_state",
+      "model_eligible",
+      "quality_flags",
+      "province_as_of",
+      "province_source_url",
+      "province_caveat"
+    ],
+    "rule": "Technical/outcome/provenance columns support construction and auditing, not predictor expansion. Dated reconstructions preserve the permitted concepts. New substantive concepts require discussion.",
+    "pilot_database_sha256": "2f19f498954ee27a39da68f4bc0aa3ca070134919d5fcb339b6c84fa9b9d5ff9"
+  },
+  "predictor_exclusions": {
+    "case_number_category": "User removed this predictor in favor of case classification; retain only filing-clock/eligibility audits.",
+    "registration_month": "User excludes calendar labels (month, weekday, raw date) from X; elapsed day counts remain permitted.",
+    "last_past_scheduled_hearing_date": "User explicitly removed this concept, including its proposed recency representation.",
+    "earliest_recorded_judge_appointment_date": "User explicitly removed this candidate; appointment dates remain technical inputs for the recorded-seat count.",
+    "observed_scheduled_hearing_row_count": "User deferred the final three proposed candidates; do not reconstruct an eventual schedule total at an earlier checkpoint.",
+    "observed_scheduled_hearing_day_count": "User deferred the final three proposed candidates; future-plan totals need additional timing evidence.",
+    "observed_active_judge_count": "User deferred historical active-roster reconstruction.",
+    "next_recorded_scheduled_hearing_date": "User deferred features requiring evidence that a future plan was already recorded at the checkpoint.",
+    "first_hearing_scheduled_date": "User deferred planned-hearing timing features requiring checkpoint plan-recording evidence."
+  },
+  "current_selection": {
+    "context_features": [
+      "court_name",
+      "case_classification",
+      "province",
+      "branch",
+      "court_class",
+      "court_type"
+    ],
+    "process_features": [
+      "all_ledger_income_idr_to_date",
+      "all_ledger_outflow_idr_to_date",
+      "all_ledger_transaction_count_to_date",
+      "history_event_count_to_date",
+      "past_scheduled_hearing_day_count",
+      "earliest_day_recorded_judge_count",
+      "first_hearing_setting_delay_days",
+      "past_scheduled_hearing_row_count"
+    ],
+    "categorical_process_features": [
+      "earliest_day_recorded_judge_count"
+    ],
+    "derived_features": {
+      "first_hearing_setting_delay_days": {
+        "source_concept": "first_hearing_setting_date",
+        "operation": "elapsed_days_from_registration",
+        "source": "first_hearing_settings.setting_date"
+      }
+    }
+  }
+}

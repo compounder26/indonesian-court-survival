@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "supplementary_pointwise_protocol",
+  "confidence_level": 0.95,
+  "block_days": 7,
+  "minimum_court_blocks": 8,
+  "minimum_court_cases": 30,
+  "seed": 20261106,
+  "pilot_replicates": 10,
+  "production_replicates": 199,
+  "minimum_success_fraction": 0.95,
+  "pilot_limits": {
+    "elapsed_seconds": 5400,
+    "cpu_threads": 4,
+    "memory_gib": 16,
+    "additional_disk_gib": 10
+  },
+  "checkpoints": [
+    0,
+    15,
+    30,
+    45,
+    60
+  ],
+  "windows": [
+    30,
+    60,
+    90,
+    180
+  ],
+  "families": [
+    "cox",
+    "rsf",
+    "loglogistic_aft",
+    "km"
+  ],
+  "conditioning": [
+    "retrospective retained development cohort",
+    "observed named courts",
+    "frozen encoder",
+    "selected hyperparameters",
+    "observed singleton court strata held fixed"
+  ],
+  "excluded_claims": [
+    "individual judgment-date prediction coverage",
+    "prospective calibration",
+    "unconditional model-selection uncertainty",
+    "continuous-time simultaneous coverage between the displayed daily grid points",
+    "arbitrary dependence across courts or filing blocks",
+    "whole-curve simultaneous coverage",
+    "simultaneous coverage across windows, models or profiles"
+  ],
+  "bootstrap_quantile": "weibull",
+  "replication_precision": "199 successful resamples: max-statistic95percent calibration has about10 upper-tail observations; approximate CDF Monte Carlo SE0.0154. Gaussian bands use1999 simulated joint process draws.",
+  "band_method": "union_supremum_daily_grid",
+  "gaussian_replicates": 1999,
+  "gaussian_seed": 20261106,
+  "cox_l1_backend": "weighted_breslow_fixed_penalty_frw",
+  "band_construction": "union_standardized_and_probability_supremum",
+  "release_claim": "pointwise_survival_and_median",
+  "validation_design": {
+    "censoring_law": "minimum_of_administrative_and_independent_uniform",
+    "administrative_cutoff_days": 400,
+    "random_censor_lower_days": 15.0,
+    "random_censor_upper_days": 300.0,
+    "baseline_scale": 90.0
+  },
+  "aft_uncertainty_method": "stratified_block_bootstrap_t_logit_information_curve_union",
+  "singleton_stratum_policy": "condition_fixed",
+  "aft_bread_policy": "equilibrated_estimable_subspace"
+}

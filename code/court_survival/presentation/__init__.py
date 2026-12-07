@@ -1,0 +1,1 @@
+"""Current study presentation components."""

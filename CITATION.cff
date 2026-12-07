@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this release."
+title: "Indonesian Court Survival Study"
+type: software
+authors:
+  - alias: "compounder26"
+version: "1.0.0"
+date-released: "2026-12-07"
+repository-code: "https://github.com/compounder26/indonesian-court-survival"
+license: MIT
