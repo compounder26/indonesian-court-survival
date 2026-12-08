@@ -23,7 +23,7 @@ from ..pooled.comparisons import paired_curve_bootstrap
 from ..pooled.windows import load_curves
 from ..pooled.utils import signature, _json_safe
 from ..ph.runner import Job, schedule, GIB
-from ..ph.analysis import input_bindings, reference_bindings
+from ..ph.analysis import input_bindings, input_bindings_match, reference_bindings
 from . import analysis as a
 from . import distributions as d
 from .diagnostics import distribution_fit
@@ -269,9 +269,8 @@ def read_results(value=None):
     for name, digest in receipt['diagnostic_producer_sha256'].items():
         if sha256(ROOT/name) != digest:
             raise ValueError('Distribution diagnostic producer changed')
-    for name, digest in receipt['inputs'].items():
-        if sha256(ROOT/name) != digest:
-            raise ValueError(f'Changed parametric input: {name}')
+    if not input_bindings_match(receipt['inputs']):
+        raise ValueError('Changed parametric checkpoint inputs')
     for window in options['windows']:
         if receipt['references'][str(window)] != reference_bindings(window):
             raise ValueError('Saved benchmark model receipts changed')

@@ -44,9 +44,12 @@ def test_frozen_province_map_uses_current_study_input():
     from court_survival.presentation.eda import _province_map
     from court_survival.runtime import ROOT
     import matplotlib.pyplot as plt
+    map_source = ROOT / 'data/adjudications/big_province_polygons.json'
+    if not map_source.is_file():
+        pytest.skip('The full-source EDA map is supplied separately from the replication bundle')
     geography = pd.DataFrame({'filings':[2], 'institutions':[1]}, index=['Aceh'])
     figure, source = _province_map(geography)
-    assert source['path'] == str(ROOT/'data/adjudications/big_province_polygons.json')
+    assert source['path'] == str(map_source)
     assert source['unmapped_province_filings'] == 0
     plt.close(figure)
 

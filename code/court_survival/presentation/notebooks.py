@@ -58,7 +58,7 @@ def load_verified_dictionary(run_dir, cfg, *, require_explorer=False):
 
 def build_previews():
     output = ROOT/'outputs/notebooks'
-    output.mkdir(exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     notebooks = [ROOT/'code/notebooks'/name for name in (
         '00_inputs_and_cohort.ipynb','01_dictionary_and_eda.ipynb',
         '02_survival_analysis.ipynb','03_feature_availability.ipynb',

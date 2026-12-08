@@ -86,25 +86,24 @@ The first two columns of missing counts include filings with both stages missing
 
 Use `origin_days` to select a checkpoint. The public tables support refitting and scoring on the retained rows using the frozen `partition` assignments and the study code's context and process predictor definitions. Exclude the key, partition, calendar date, follow-up, event status, and retention reason from predictors.
 
-Rebuilding the cohorts from raw SIPP and verifying the original saved fits with the full study CLI require the original source inputs and provenance artifacts, which are held locally. The package-specific keys yield different identity hashes from those in the original fit receipts.
+Run `python run.py prepare` from the checkout root to verify the pair. It
+checks the frozen hashes and reports all five checkpoints and their scoring
+subsets. The setup guide covers the notebooks and new fit receipts based on
+the package-specific filing keys. [Running the study](RUNNING.md)
 
 ```python
-import pandas as pd
+from court_survival.data.replication import load_replication
+from court_survival.pooled.dataset import pooled_frames
+from court_survival.pooled.training import expanded_config
 
-filings = pd.read_parquet("filings.parquet")
-checkpoints = pd.read_parquet("checkpoints.parquet")
-rows = checkpoints.merge(filings, on="case_id", validate="many_to_one")
-registration = pd.to_datetime(rows["registration_date"])
-rows["registration_date"] = registration.dt.strftime("%Y-%m-%d")
-rows["registration_month"] = registration.dt.month.astype("int64")
-rows["population_group"] = rows["court_type"] + "|first_instance"
-rows["residual_event_observed"] = rows["event"]
-rows["residual_duration_days"] = rows["residual_days"]
-rows["landmark_eligible"] = True
-rows = rows.sort_values(["case_id", "origin_days"], kind="stable").reset_index(drop=True)
+cfg = expanded_config()
+filings, rows, receipt = load_replication(cfg)
+day_30 = pooled_frames(rows.loc[rows.origin_days.eq(30)], 30, cfg)
 ```
 
-With the software release's `code` directory on the Python import path, pass `rows`, a checkpoint day, and `expanded_config()` from `court_survival.pooled.training` to `pooled_frames` from `court_survival.pooled.dataset`. It returns the original split roles and recalculates the represented-court evaluation subsets.
+Use the repository's `code` directory on the Python import path when running
+this example outside the supplied notebooks. `pooled_frames` returns the
+frozen split roles and recalculates the represented-court evaluation subsets.
 
 The modelling code and pinned environment are archived in the [public software release](https://github.com/compounder26/indonesian-court-survival/releases/tag/v1.0.0).
 

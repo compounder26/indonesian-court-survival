@@ -15,7 +15,7 @@ def config():
 
 
 def test_pruned_scope_keeps_cumulative_amounts_and_counts():
-    cfg = load_config(ROOT / 'config/study.json')
+    cfg = json.loads((ROOT / 'config/study.json').read_text(encoding='utf-8'))
     assert cfg['context_features'] == ['court_name', 'case_classification', 'province', 'branch', 'court_class', 'court_type']
     assert cfg['immutable_context_features'] == ['court_name']
     assert len(cfg['context_features'] + cfg['process_features']) == 14

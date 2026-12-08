@@ -14,6 +14,11 @@ def load_results():
     if "analysis_settings" not in receipt.get("config",{}):
         raise ValueError("Saved results predate the separately tuned four-window revision; a deliberate refit is required")
     cfg=receipt["config"]
+    if cfg.get("input_format") == "replication_parquet":
+        from ..data.replication import BUNDLE_HASHES, verify_bundle
+        verify_bundle()
+        if receipt["replication_inputs"]["data_sha256"] != BUNDLE_HASHES:
+            raise ValueError("The saved run belongs to a different replication bundle")
     inventory=pd.read_csv(OUT/"model_inventory.csv")
     score=pd.read_csv(OUT/"scorecard.csv")
     cohorts=pd.read_csv(OUT/"cohort_inventory.csv")
@@ -203,6 +208,8 @@ def build_report(settings=None):
         shared_gallery_sha256=sha256(ROOT/"code/court_survival/pooled/display.py"),
         interpretation="exploratory internal validation after earlier results; retrospective retained cohort",
         comparison_direction="context minus process; positive favors process",lower_integration_bound=1)
+    if "replication_inputs" in receipt:
+        provenance["replication_inputs"] = receipt["replication_inputs"]
     links=''.join(f'<a href="#{key}">{title}</a>' for key,title in [("features","Predictors"),("tuning","Tuning"),("comparison","Incremental value"),("metrics","Metrics"),("calibration","Calibration"),("coefficients","Coefficients"),("parameters","Settings")])
     data=json.dumps(provenance,ensure_ascii=False,allow_nan=False).replace('<','\\u003c')
     document='<!doctype html><html><head><meta charset="utf-8"><title>Checkpoint prediction · four tuning windows</title><style>'+CSS+'</style></head><body><h1>Checkpoint prediction · four separately tuned windows</h1><nav>'+links+'</nav>'+''.join(content)+'<script type="application/json" id="provenance">'+data+'</script></body></html>'

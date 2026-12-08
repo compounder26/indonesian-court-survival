@@ -23,7 +23,7 @@ STYLE = '''<style>
 </style>'''
 
 
-def training_diagnostics():
+def training_diagnostics(output=None):
     """Training-only retained-cohort counts and correlations; never fit an estimator."""
     from court_survival.pooled.checkpoints import load_checkpoint_rows
     from court_survival.pooled.training import expanded_config, select_cohort, ORIGINS
@@ -37,9 +37,11 @@ def training_diagnostics():
             train = complete.loc[complete.partition.eq('train'), cfg['features']['process']]
             correlations[day] = train.astype(float).corr(method='spearman')
     counts = pd.DataFrame(counts).rename_axis('checkpoint_day')
-    counts.to_csv(ROOT/'outputs/tables/complete_checkpoint_splits.csv')
+    output = ROOT / "outputs" if output is None else output
+    (output / "tables").mkdir(parents=True, exist_ok=True)
+    counts.to_csv(output / "tables/complete_checkpoint_splits.csv")
     pd.concat(correlations, names=['checkpoint_day','feature']).to_csv(
-        ROOT/'outputs/tables/training_process_correlations.csv')
+        output / "tables/training_process_correlations.csv")
     return counts, correlations
 
 

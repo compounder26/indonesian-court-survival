@@ -58,11 +58,21 @@ def reference_bindings(window):
 
 
 def input_bindings(cfg):
+    if cfg.get("input_format") == "replication_parquet":
+        from ..data.replication import BUNDLE_HASHES, verify_bundle
+        verify_bundle()
+        return {f"replication/{name}": digest for name, digest in BUNDLE_HASHES.items()}
     source=Path(cfg['_source_root'])
     paths=list((source/cfg['analysis_dir']).glob('*/landmarks.parquet'))
     paths += [ROOT/'data/pooled_checkpoints.parquet', ROOT/'data/predictor_availability.parquet',
               source/cfg.get('partition_manifest','data/splits/partition_manifest.parquet')]
     return {str(p.relative_to(ROOT)):sha256(p) for p in paths if p.is_file()}
+
+
+def input_bindings_match(bindings):
+    if any(name.startswith("replication/") for name in bindings):
+        return bindings == input_bindings({"input_format": "replication_parquet"})
+    return all(sha256(ROOT / name) == digest for name, digest in bindings.items())
 
 
 def contrast_metadata(left, right):
@@ -328,7 +338,7 @@ def read_results(value=None):
     if receipt['primary_receipt_sha256']!=sha256(ROOT/'outputs/expanded_pooled/receipt.json'):
         raise ValueError('Primary study changed; regenerate sensitivity comparison')
     if receipt['references']!=reference_bindings(options['window']):raise ValueError('Saved reference fits changed')
-    if any(sha256(ROOT/name)!=digest for name,digest in receipt['inputs'].items()):raise ValueError('PH checkpoint source inputs changed')
+    if not input_bindings_match(receipt['inputs']):raise ValueError('PH checkpoint source inputs changed')
     for relative,digest in receipt['task_receipts'].items():
         if sha256(ROOT/relative/'receipt.json')!=digest:raise ValueError('Changed PH task receipt')
         _verified(ROOT/relative)

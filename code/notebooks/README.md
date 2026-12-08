@@ -1,5 +1,11 @@
 # Study notebooks
 
+A standalone checkout can execute these notebooks from the included
+replication Parquet pair. Install the pinned environment and validate the files
+with `run.py prepare` first. The notebooks show fresh data summaries before
+fitting and display model-dependent sections as the corresponding new runs
+complete. [Clone, data setup and execution guide](../../RUNNING.md#clone-and-run-from-the-replication-parquet-files)
+
 The notebooks share the single `court_survival` implementation:
 
 - `00_inputs_and_cohort.ipynb`: frozen inputs and preparation, with freshly executed outputs saved.

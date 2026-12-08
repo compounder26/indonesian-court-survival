@@ -80,25 +80,31 @@ def table(frame, columns, *, identity=None):
 def load_cohorts(cfg):
     """Read only saved outcome/landmark projections; never open the database."""
     import pandas as pd
-    source = Path(cfg["_source_root"])
-    analysis = source / cfg["analysis_dir"]
     fields = list(dict.fromkeys(f for group in cfg["features"].values() for f in group))
-    outcome_columns = ["case_id", "court_type", "registration_date", "duration_days", "event_observed", "case_classification", "model_eligible", "outcome_eligible"]
-    chunks = sorted(analysis.glob("*/outcomes.parquet"))
-    assert len(chunks) == 495
-    outcomes = pd.concat([pd.read_parquet(p, columns=outcome_columns) for p in chunks], ignore_index=True)
-    assert outcomes.case_id.is_unique
-    outcomes = outcomes.loc[outcomes.model_eligible.eq(True) & outcomes.outcome_eligible.eq(True)].copy()
-    assert len(outcomes) == 412392 and outcomes.court_type.isin(COURTS).all()
-    from .checkpoints import load_checkpoint_rows
-    from .cohort import classify_cohort
-    rows, _ = load_checkpoint_rows(cfg)
+    if cfg.get("input_format") == "replication_parquet":
+        from ..data.replication import load_replication
+        outcomes, rows, _ = load_replication(cfg)
+        outcomes = outcomes.rename(columns={"event": "event_observed"})
+        rows["complete_policy"] = True
+    else:
+        source = Path(cfg["_source_root"])
+        analysis = source / cfg["analysis_dir"]
+        outcome_columns = ["case_id", "court_type", "registration_date", "duration_days", "event_observed", "case_classification", "model_eligible", "outcome_eligible"]
+        chunks = sorted(analysis.glob("*/outcomes.parquet"))
+        assert len(chunks) == 495
+        outcomes = pd.concat([pd.read_parquet(p, columns=outcome_columns) for p in chunks], ignore_index=True)
+        assert outcomes.case_id.is_unique
+        outcomes = outcomes.loc[outcomes.model_eligible.eq(True) & outcomes.outcome_eligible.eq(True)].copy()
+        assert len(outcomes) == 412392 and outcomes.court_type.isin(COURTS).all()
+        from .checkpoints import load_checkpoint_rows
+        from .cohort import classify_cohort
+        rows, _ = load_checkpoint_rows(cfg)
+        membership = classify_cohort(rows, cfg)
+        rows["complete_policy"] = membership.retained
+        rows["retention_reason"] = membership.retention_reason
     assert not rows.duplicated(["case_id", "origin_days"]).any()
     assert rows.case_id.isin(outcomes.case_id).all()
     rows["complete_twelve"] = rows[fields].notna().all(axis=1)
-    membership = classify_cohort(rows, cfg)
-    rows["complete_policy"] = membership.retained  # Historical column name, now retained membership.
-    rows["retention_reason"] = membership.retention_reason
     complete_ids = set(rows.loc[rows.origin_days.gt(0) & rows.complete_policy, "case_id"])
     outcomes["complete_positive_checkpoint"] = outcomes.case_id.isin(complete_ids)
     summary = outcomes.loc[outcomes.complete_positive_checkpoint].groupby("court_type").size().reindex(COURTS, fill_value=0).rename("complete").reset_index()

@@ -17,6 +17,7 @@ def test_task_plan_covers_every_combination_except_complete_process_day0():
 
 def test_context_includes_province_class_and_complete_day0_uses_only_context():
     cfg = expanded_config()
+    cfg.pop("input_format", None)  # This fixture exercises source-stage membership.
     assert {"province", "court_class", "court_name", "case_classification"} == set(cfg["features"]["context"])
     assert len(cfg["features"]["process"]) == 8
     fields = [f for fs in cfg["features"].values() for f in fs]

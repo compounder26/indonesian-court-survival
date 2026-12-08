@@ -217,6 +217,10 @@ def load_new_checkpoints(cfg=None, *, allow_build=False):
 
 def load_checkpoint_rows(cfg=None, *, allow_build=False):
     cfg=load_config() if cfg is None else cfg
+    if cfg.get("input_format") == "replication_parquet":
+        from ..data.replication import load_replication
+        _, rows, receipt = load_replication(cfg)
+        return rows, receipt
     new,receipt=load_new_checkpoints(cfg,allow_build=allow_build)
     old=load_landmarks(cfg)
     columns=list(old.columns)

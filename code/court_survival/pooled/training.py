@@ -42,6 +42,10 @@ def expanded_config(settings=None):
         return json.loads(Path(effective).read_text("utf-8"))
     cfg = load_config()
     cfg.update(json.loads((ROOT / "config/expanded_pooled.json").read_text("utf-8")))
+    from ..data.replication import use_replication_inputs
+    if use_replication_inputs():
+        cfg["input_format"] = "replication_parquet"
+        del cfg["_source_root"], cfg["_study_root"]
     resolved = resolve_settings(settings if settings is not None else cfg.get("analysis_settings"))
     cfg["analysis_settings"] = resolved
     cfg["models"]["cox_penalties"] = list(map(float, alpha_grid(resolved)))
@@ -98,6 +102,9 @@ def select_cohort(rows, scope, origin, cfg=None):
     cfg = expanded_config() if cfg is None else cfg
     from .cohort import classify_cohort
     selected = rows.loc[rows.origin_days.eq(origin)].copy()
+    if cfg.get("input_format") == "replication_parquet":
+        # The export has already applied membership and preserved the original missing X.
+        return selected
     membership = classify_cohort(selected, cfg)
     selected["retention_reason"] = membership.retention_reason
     return selected.loc[membership.retained].copy()
@@ -844,30 +851,48 @@ def run_parallel(*, refit=False, settings=None):
     import numpy as np
     import pandas as pd
     import psutil
-    from .dataset import load_landmarks, _check_landmarks
     from .checkpoints import validate_frozen_partitions
     from .dataset import pooled_frames
     from .cohort import load_availability, RECEIPT as AVAILABILITY_RECEIPT
     from .metrics import prepare_brier
     from .checkpoints import load_checkpoint_rows
     cfg = expanded_config(settings)
+    receipt_path = OUT/"receipt.json"
+    previous = json.loads(receipt_path.read_text("utf-8")) if receipt_path.exists() else {}
+    replication = cfg.get("input_format") == "replication_parquet"
+    if previous and previous["config"].get("input_format") != cfg.get("input_format"):
+        raise ValueError("The output directory belongs to a different input format. Use a separate checkout.")
+    if replication:
+        from ..data.replication import load_replication
+        _, rows, data_receipt = load_replication(cfg)
+        input_binding = {"replication_inputs": data_receipt}
+    else:
+        _, availability_receipt = load_availability(cfg, allow_build=True)
+        input_binding = {
+            "stage_availability_receipt_sha256": sha256(AVAILABILITY_RECEIPT),
+            "stage_availability_data_sha256": availability_receipt["data_sha256"],
+        }
     OUT.mkdir(parents=True,exist_ok=True);TEMP.mkdir(parents=True,exist_ok=True)
     effective_path=TEMP/"effective_config.json"
     write_json(effective_path,safe(cfg))
-    _, availability_receipt = load_availability(cfg, allow_build=True)
-    receipt_path = OUT/"receipt.json"
-    previous = json.loads(receipt_path.read_text("utf-8")) if receipt_path.exists() else {}
     source = source_binding()
-    experiment_sig = signature({"cfg": cfg, "source": source,
-                                "stage_availability_receipt_sha256": sha256(AVAILABILITY_RECEIPT)})
+    if replication:
+        loader = ROOT / "code/court_survival/data/replication.py"
+        source[loader.relative_to(ROOT).as_posix()] = sha256(loader)
+    experiment_input = input_binding if replication else {
+        "stage_availability_receipt_sha256": input_binding["stage_availability_receipt_sha256"]
+    }
+    experiment_sig = signature({"cfg": cfg, "source": source, **experiment_input})
     retry=numerical_resume_for_run(previous,cfg,source,refit=refit) if previous.get("numerical_retry_checkpoint") else {}
     if previous.get("experiment_signature") not in (None,experiment_sig):
         if not refit:
             raise ValueError("Historical fits use a different producer. Use 'expanded run --refit' to deliberately replace them, or 'expanded report' to read them.")
         previous = {}
-    rows, data_receipt = load_checkpoint_rows(cfg)
-    manifest=pd.read_parquet(Path(cfg["_source_root"])/cfg["partition_manifest"],columns=["case_id","partition","court_type","court_name","case_classification"])
-    validate_frozen_partitions(rows,manifest)
+    if not replication:
+        rows, _ = load_checkpoint_rows(cfg)
+        manifest = pd.read_parquet(Path(cfg["_source_root"]) / cfg["partition_manifest"],
+                                   columns=["case_id", "partition", "court_type", "court_name", "case_classification"])
+        validate_frozen_partitions(rows, manifest)
     inputs, inventories, cohort_counts, support_inventory = {}, [], [], []
     for scope in ("complete_case",):
         for day in ORIGINS:
@@ -895,20 +920,22 @@ def run_parallel(*, refit=False, settings=None):
     pd.concat(support_inventory,ignore_index=True).to_csv(OUT/"development_window_support.csv",index=False)
     pd.concat(inventories,ignore_index=True).to_csv(OUT/"cohort_inventory.csv",index=False)
     pd.concat(cohort_counts,ignore_index=True).to_csv(OUT/"cohort_counts.csv",index=False)
-    del rows,selected,manifest,frame
+    del rows,selected,frame
     gc.collect()
-    cpu=len(psutil.Process().cpu_affinity())
+    try:
+        cpu = len(psutil.Process().cpu_affinity())
+    except AttributeError:
+        cpu = os.cpu_count() or 1
     plan=resource_plan(cpu,psutil.virtual_memory().available,42)
     plan["peak_memory_budget_bytes"] = int(psutil.virtual_memory().available*.8)
     receipt=dict(status="running",experiment_signature=experiment_sig,config=cfg,source_sha256=source,
         preserved_html_sha256={},resource_plan=plan,
         hardware=dict(logical_cpus=cpu,physical_cpus=psutil.cpu_count(logical=False),ram_bytes=psutil.virtual_memory().total),
         cohort_policy=cfg["cohort_later"], cohort_day0=cfg["cohort_day0"],
-        stage_availability_receipt_sha256=sha256(AVAILABILITY_RECEIPT),
-        stage_availability_data_sha256=availability_receipt["data_sha256"],
         numeric_methods="native Coxnet tuned alpha/L1 ratio, log-rank forests and KM; four separately tuned IBS windows from day 1; VIF/GVIF diagnostic only",
         cox_candidate_iteration_budget=DAY_ZERO_LASSO_BUDGET,
-        completed_jobs=previous.get("completed_jobs",{}),started_utc=previous.get("started_utc",pd.Timestamp.now(tz="UTC").isoformat()))
+        completed_jobs=previous.get("completed_jobs",{}),started_utc=previous.get("started_utc",pd.Timestamp.now(tz="UTC").isoformat()),
+        **input_binding)
     if retry:
         retry = dict(retry, resume_iteration_budget=DAY_ZERO_LASSO_BUDGET)
         receipt.update(numerical_retry_checkpoint=retry,
